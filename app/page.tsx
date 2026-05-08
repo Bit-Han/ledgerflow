@@ -763,9 +763,11 @@ export default function LandingPage() {
 									</li>
 								))}
 							</ul>
-							<Button variant="outline" className="w-full rounded-lg">
+							<Link href="/signup">
+							<Button  variant="outline" className="w-full rounded-lg">
 								Start Free
 							</Button>
+							</Link>
 						</div>
 
 						<div className="bg-blue-900 rounded-2xl p-8 text-white relative">
@@ -794,9 +796,11 @@ export default function LandingPage() {
 									</li>
 								))}
 							</ul>
+							<Link href="/signup">
 							<Button className="w-full bg-white text-blue-900 hover:bg-blue-50 rounded-lg font-medium">
 								Go Pro
 							</Button>
+							</Link>
 						</div>
 
 						<div className="bg-white rounded-2xl p-8 border border-slate-200">

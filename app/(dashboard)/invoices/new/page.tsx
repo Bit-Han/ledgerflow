@@ -1,14 +1,12 @@
 "use client"
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { redirect } from "next/navigation";
-import Link from "next/link";
+// import { redirect } from "next/navigation";
+// import Link from "next/link";
 import { createClient } from "@/lib/modules/supabase/client";
-import { Filter, Download, Eye, Printer, Send, Plus, Loader2, ChevronDown, Trash2 } from "lucide-react";
-import { formatCurrency, formatDate, statusConfig } from "@/lib/utils";
-
-
-
+import { Download, Printer, Plus, Loader2, ChevronDown, Trash2 } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
+import {Client, Profile} from "@/lib/types/database";
 
 
 // ✅ Move supabase outside component so it's not recreated on every render
@@ -51,7 +49,7 @@ export default function NewInvoicePage() {
             } = await supabase.auth.getUser();
 
             if (!user) {
-                router.push("/auth/login");
+                router.push("/login");
                 return;
             }
 
@@ -119,7 +117,7 @@ export default function NewInvoicePage() {
         // ✅ Reset saving and redirect if no user
         if (!user) {
             setSaving(false);
-            router.push("/auth/login");
+            router.push("/login");
             return;
         }
 
@@ -161,7 +159,7 @@ export default function NewInvoicePage() {
             );
         }
 
-        router.push("/dashboard/invoices");
+        router.push("/invoices");
     }
 
     if (loading) {

@@ -256,6 +256,7 @@ import {
     Download,
     Send,
     Building2,
+    ArrowRight,
     Zap,
 } from "lucide-react";
 import { formatCurrency, formatDate, statusConfig } from "@/lib/utils";
@@ -265,7 +266,7 @@ export default async function DashboardPage() {
     const {
         data: { user },
     } = await supabase.auth.getUser();
-    if (!user) redirect("/auth/login");
+    if (!user) redirect("/login");
 
     const { data: profile } = await supabase
         .from("profiles")
@@ -303,242 +304,274 @@ export default async function DashboardPage() {
     const firstName = profile?.full_name?.split(" ")[0] || "there";
 
     return (
-        <div className="p-8 max-w-275">
-            {/* Header */}
-            <div className="flex items-start justify-between mb-8">
-                <div>
-                    <h1 className="font-sora text-2xl font-bold text-navy mb-1">
-                        Financial Overview
-                    </h1>
-                    <p className="text-slate-500 text-sm">
-                        Welcome back, {firstName}. Your billing cycle ends in 14 days.
-                    </p>
-                </div>
-                <Link
-                    href="/dashboard/invoices/new"
-                    className="btn-primary px-5 py-2.5"
-                >
-                    <Plus size={16} />
-                    Create New Invoice
-                </Link>
+			<div className="p-8 max-w-275">
+				{/* Header */}
+				<div className="flex items-start justify-between mb-8">
+					<div>
+						<h1 className="font-sora text-2xl font-bold text-navy mb-1">
+							Financial Overview
+						</h1>
+						<p className="text-slate-500 text-sm">
+							Welcome back, {firstName}. Your billing cycle ends in 14 days.
+						</p>
+					</div>
+					<Link
+						href="/invoices/new"
+						className="inline-flex items-center gap-2 bg-[#0f1f3d] hover:bg-[#162544] text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition-all duration-150 cursor-pointer"
+					>
+						<Plus size={16} />
+						Create New Invoice
+					</Link>
+				</div>
+
+				{/* Stat Cards */}
+				<div className="grid grid-cols-4 gap-3 mb-8">
+					{/* Total Revenue */}
+					<div className="stat-card shadow-card">
+						<div className="flex items-start justify-between mb-4">
+							<div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+								<TrendingUp size={18} className="text-blue-600" />
+							</div>
+							<span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+								MONTHLY +12.5%
+							</span>
+						</div>
+						<p className="text-sm text-slate-500 mb-1">Total Revenue</p>
+						<p className="font-sora text-2xl font-bold text-navy">
+							{formatCurrency(totalRevenue)}
+						</p>
+					</div>
+
+					{/* Pending Invoices */}
+					<div className="stat-card shadow-card">
+						<div className="flex items-start justify-between mb-4">
+							<div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
+								<Clock size={18} className="text-amber-600" />
+							</div>
+							<span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+								{pendingInvoices.length} INVOICES
+							</span>
+						</div>
+						<p className="text-sm text-slate-500 mb-1">Pending Invoices</p>
+						<p className="font-sora text-2xl font-bold text-navy">
+							{formatCurrency(pendingAmount)}
+						</p>
+					</div>
+
+					{/* Clients */}
+					<div className="stat-card shadow-card">
+						<div className="flex items-start justify-between mb-4">
+							<div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
+								<Clock size={18} className="text-amber-600" />
+							</div>
+							<span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+								{totalClients} CLIENTS
+							</span>
+						</div>
+						<p className="text-sm text-slate-500 mb-1">Total Clients</p>
+						<p className="font-sora text-2xl font-bold text-navy">
+							{totalClients}
+						</p>
+					</div>
+
+					{/* Overdue */}
+					<div className="stat-card shadow-card">
+						<div className="flex items-start justify-between mb-4">
+							<div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+								<AlertTriangle size={18} className="text-red-500" />
+							</div>
+							<span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+								URGENT
+							</span>
+						</div>
+						<p className="text-sm text-slate-500 mb-1">Overdue Amount</p>
+						<p className="font-sora text-2xl font-bold text-red-600">
+							{formatCurrency(overdueAmount)}
+						</p>
+					</div>
+				</div>
+
+				{/* Bottom section */}
+				<div className="grid grid-cols-[1fr_280px] gap-5">
+					{/* Recent Invoices Table */}
+					<div className="stat-card shadow-card">
+						<div className="flex items-center justify-between mb-5">
+							<h2 className="font-sora font-semibold text-navy text-base">
+								Recent Invoices
+							</h2>
+							<Link
+								href="/invoices"
+								className="text-sm font-medium text-blue-700 hover:text-blue-800 flex items-center gap-1"
+							>
+								View All <ArrowRight className="w-4 h-4" />
+							</Link>
+						</div>
+
+						{recentInvoices.length === 0 ? (
+							<div className="text-center py-12">
+								<div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
+									<Clock size={20} className="text-slate-400" />
+								</div>
+								<p className="text-slate-500 text-sm font-medium">
+									No invoices yet
+								</p>
+								<p className="text-slate-400 text-xs mt-1">
+									Create your first invoice to get started
+								</p>
+								<Link
+									href="/invoices/new"
+									className="btn-primary mt-4 text-xs px-4 py-2 inline-flex"
+								>
+									<Plus size={13} /> New Invoice
+								</Link>
+							</div>
+						) : (
+							<table className="w-full">
+								<thead>
+									<tr className="text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+										<th className="pb-3">Invoice ID</th>
+										<th className="pb-3">Client</th>
+										<th className="pb-3">Amount</th>
+										<th className="pb-3">Status</th>
+									</tr>
+								</thead>
+								<tbody>
+									{recentInvoices.map((invoice) => {
+										const config = statusConfig[invoice.status];
+										const clientName =
+											(invoice.clients as any)?.company ||
+											(invoice.clients as any)?.name ||
+											"—";
+										const clientInitials =
+											clientName !== "—"
+												? clientName
+														.split(" ")
+														.map((w: string) => w[0])
+														.join("")
+														.slice(0, 2)
+														.toUpperCase()
+												: "?";
+
+										return (
+											<tr key={invoice.id} className="cursor-pointer">
+												<td>
+													<Link
+														href={`/invoices/${invoice.id}`}
+														className="text-blue-600 font-semibold text-sm hover:underline"
+													>
+														#{invoice.invoice_number}
+													</Link>
+												</td>
+												<td>
+													<div className="flex items-center gap-2">
+														<div className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center">
+															<span className="text-[10px] font-bold text-slate-600">
+																{clientInitials}
+															</span>
+														</div>
+														<span className="text-sm text-slate-700">
+															{clientName}
+														</span>
+													</div>
+												</td>
+												<td className="font-semibold text-navy">
+													{formatCurrency(invoice.total)}
+												</td>
+												<td>
+													<span
+														className={config?.className ?? "badge badge-draft"}
+													>
+														{config?.label ?? invoice.status}
+													</span>
+												</td>
+											</tr>
+										);
+									})}
+								</tbody>
+							</table>
+						)}
+					</div>
+
+					{/* Right column */}
+					<div className="space-y-5">
+						{/* Quick Actions */}
+						<div className="stat-card shadow-card">
+							<h2 className="font-sora font-semibold text-navy text-base mb-4">
+								Quick Actions
+							</h2>
+							<div className="grid grid-cols-2 gap-2">
+								{[
+									{
+										icon: UserPlus,
+										label: "Add Client",
+										href: "/clients",
+									},
+									{ icon: Download, label: "Export CSV", href: "#" },
+									{
+										icon: Send,
+										label: "Send Reminder",
+										href: "/invoices",
+									},
+									{
+										icon: Building2,
+										label: "Connect Bank",
+										href: "/settings",
+									},
+								].map(({ icon: Icon, label, href }) => (
+									<Link
+										key={label}
+										href={href}
+										className="flex flex-col items-center gap-2 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-slate-200 transition-all group"
+									>
+										<div className="w-9 h-9 rounded-lg bg-slate-100 group-hover:bg-white flex items-center justify-center transition-colors">
+											<Icon size={16} className="text-slate-600" />
+										</div>
+										<span className="text-xs font-medium text-slate-600 text-center leading-tight">
+											{label}
+										</span>
+									</Link>
+								))}
+							</div>
+						</div>
+
+						{/* Platform Insights */}
+						{/* <div className="bg-navy text-white rounded-xl p-5">
+							<h3 className="font-sora font-semibold text-sm mb-2">
+								Platform Insights
+							</h3>
+							<p className="text-slate-300 text-xs leading-relaxed mb-4">
+								You&apos;ve saved 42 hours this month using LedgerFlow
+								automation.
+							</p>
+							<div className="flex items-center gap-3">
+								<div className="w-9 h-9 rounded-full border-2 border-white/20 flex items-center justify-center shrink-0">
+									<Zap size={16} className="text-white" />
+								</div>
+								<div>
+									<p className="text-[10px] text-slate-400 uppercase tracking-widest">
+										Efficiency Rate
+									</p>
+									<p className="font-sora text-xl font-extrabold">98.4%</p>
+								</div>
+							</div>
+						</div> */}
+                         <div className="bg-blue-900 rounded-2xl p-6 text-white">
+            <h3 className="text-lg font-semibold mb-2">Platform Insights</h3>
+            <p className="text-blue-200 text-sm mb-6">
+              You&apos;ve saved 42 hours this month using LedgerFlow automation.
+            </p>
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-blue-800 rounded-full flex items-center justify-center">
+                <Zap className="w-6 h-6 text-blue-300" />
+              </div>
+              <div>
+                <p className="text-xs text-blue-300 uppercase tracking-wider font-medium">Efficiency Rate</p>
+                <p className="text-2xl font-bold">98.4%</p>
+              </div>
             </div>
-
-            {/* Stat Cards */}
-            <div className="grid grid-cols-3 gap-5 mb-8">
-                {/* Total Revenue */}
-                <div className="stat-card shadow-card">
-                    <div className="flex items-start justify-between mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                            <TrendingUp size={18} className="text-blue-600" />
-                        </div>
-                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                            MONTHLY +12.5%
-                        </span>
-                    </div>
-                    <p className="text-sm text-slate-500 mb-1">Total Revenue</p>
-                    <p className="font-sora text-2xl font-bold text-navy">
-                        {formatCurrency(totalRevenue)}
-                    </p>
-                </div>
-
-                {/* Pending Invoices */}
-                <div className="stat-card shadow-card">
-                    <div className="flex items-start justify-between mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-                            <Clock size={18} className="text-amber-600" />
-                        </div>
-                        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                            {pendingInvoices.length} INVOICES
-                        </span>
-                    </div>
-                    <p className="text-sm text-slate-500 mb-1">Pending Invoices</p>
-                    <p className="font-sora text-2xl font-bold text-navy">
-                        {formatCurrency(pendingAmount)}
-                    </p>
-                </div>
-
-                {/* Overdue */}
-                <div className="stat-card shadow-card">
-                    <div className="flex items-start justify-between mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-                            <AlertTriangle size={18} className="text-red-500" />
-                        </div>
-                        <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
-                            URGENT
-                        </span>
-                    </div>
-                    <p className="text-sm text-slate-500 mb-1">Overdue Amount</p>
-                    <p className="font-sora text-2xl font-bold text-red-600">
-                        {formatCurrency(overdueAmount)}
-                    </p>
-                </div>
-            </div>
-
-            {/* Bottom section */}
-            <div className="grid grid-cols-[1fr_280px] gap-5">
-                {/* Recent Invoices Table */}
-                <div className="stat-card shadow-card">
-                    <div className="flex items-center justify-between mb-5">
-                        <h2 className="font-sora font-semibold text-navy text-base">
-                            Recent Invoices
-                        </h2>
-                        <Link
-                            href="/dashboard/invoices"
-                            className="text-sm text-blue-600 font-medium hover:underline"
-                        >
-                            View All
-                        </Link>
-                    </div>
-
-                    {recentInvoices.length === 0 ? (
-                        <div className="text-center py-12">
-                            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto mb-3">
-                                <Clock size={20} className="text-slate-400" />
-                            </div>
-                            <p className="text-slate-500 text-sm font-medium">
-                                No invoices yet
-                            </p>
-                            <p className="text-slate-400 text-xs mt-1">
-                                Create your first invoice to get started
-                            </p>
-                            <Link
-                                href="/dashboard/invoices/new"
-                                className="btn-primary mt-4 text-xs px-4 py-2 inline-flex"
-                            >
-                                <Plus size={13} /> New Invoice
-                            </Link>
-                        </div>
-                    ) : (
-                        <table className="w-full data-table">
-                            <thead>
-                                <tr>
-                                    <th>Invoice ID</th>
-                                    <th>Client</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentInvoices.map((invoice) => {
-                                    const config = statusConfig[invoice.status];
-                                    const clientName =
-                                        (invoice.clients as any)?.company ||
-                                        (invoice.clients as any)?.name ||
-                                        "—";
-                                    const clientInitials =
-                                        clientName !== "—"
-                                            ? clientName
-                                                    .split(" ")
-                                                    .map((w: string) => w[0])
-                                                    .join("")
-                                                    .slice(0, 2)
-                                                    .toUpperCase()
-                                            : "?";
-
-                                    return (
-                                        <tr key={invoice.id} className="cursor-pointer">
-                                            <td>
-                                                <Link
-                                                    href={`/dashboard/invoices/${invoice.id}`}
-                                                    className="text-blue-600 font-semibold text-sm hover:underline"
-                                                >
-                                                    #{invoice.invoice_number}
-                                                </Link>
-                                            </td>
-                                            <td>
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center">
-                                                        <span className="text-[10px] font-bold text-slate-600">
-                                                            {clientInitials}
-                                                        </span>
-                                                    </div>
-                                                    <span className="text-sm text-slate-700">
-                                                        {clientName}
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="font-semibold text-navy">
-                                                {formatCurrency(invoice.total)}
-                                            </td>
-                                            <td>
-                                                <span
-                                                    className={config?.className ?? "badge badge-draft"}
-                                                >
-                                                    {config?.label ?? invoice.status}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    )}
-                </div>
-
-                {/* Right column */}
-                <div className="space-y-5">
-                    {/* Quick Actions */}
-                    <div className="stat-card shadow-card">
-                        <h2 className="font-sora font-semibold text-navy text-base mb-4">
-                            Quick Actions
-                        </h2>
-                        <div className="grid grid-cols-2 gap-2">
-                            {[
-                                {
-                                    icon: UserPlus,
-                                    label: "Add Client",
-                                    href: "/dashboard/clients",
-                                },
-                                { icon: Download, label: "Export CSV", href: "#" },
-                                {
-                                    icon: Send,
-                                    label: "Send Reminder",
-                                    href: "/dashboard/invoices",
-                                },
-                                {
-                                    icon: Building2,
-                                    label: "Connect Bank",
-                                    href: "/dashboard/settings",
-                                },
-                            ].map(({ icon: Icon, label, href }) => (
-                                <Link
-                                    key={label}
-                                    href={href}
-                                    className="flex flex-col items-center gap-2 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-slate-200 transition-all group"
-                                >
-                                    <div className="w-9 h-9 rounded-lg bg-slate-100 group-hover:bg-white flex items-center justify-center transition-colors">
-                                        <Icon size={16} className="text-slate-600" />
-                                    </div>
-                                    <span className="text-xs font-medium text-slate-600 text-center leading-tight">
-                                        {label}
-                                    </span>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Platform Insights */}
-                    <div className="bg-navy text-white rounded-xl p-5">
-                        <h3 className="font-sora font-semibold text-sm mb-2">
-                            Platform Insights
-                        </h3>
-                        <p className="text-slate-300 text-xs leading-relaxed mb-4">
-                            You&apos;ve saved 42 hours this month using LedgerFlow automation.
-                        </p>
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-full border-2 border-white/20 flex items-center justify-center shrink-0">
-                                <Zap size={16} className="text-white" />
-                            </div>
-                            <div>
-                                <p className="text-[10px] text-slate-400 uppercase tracking-widest">
-                                    Efficiency Rate
-                                </p>
-                                <p className="font-sora text-xl font-extrabold">98.4%</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+          </div>
+					</div>
+				</div>
+			</div>
+		);
 }

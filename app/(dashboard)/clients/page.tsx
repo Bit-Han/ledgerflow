@@ -166,7 +166,10 @@ export default async function ClientsPage() {
 						<p className="text-slate-400 text-sm mb-6">
 							Add your first client to start managing relationships
 						</p>
-						<Link href="/dashboard/clients/new" className="btn-primary mx-auto">
+						<Link
+							href="/clients/new"
+							className="flex items-center justify-center gap-2 bg-blue-900 text-white rounded-lg py-3 text-sm font-medium hover:bg-blue-950 transition-colors mb-4"
+						>
 							<UserPlus size={15} />
 							Add Client
 						</Link>

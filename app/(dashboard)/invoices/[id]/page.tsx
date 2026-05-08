@@ -228,7 +228,7 @@ export default async function InvoiceDetailPage({ params }: Props) {
 			{/* Breadcrumb */}
 			<div className="flex items-center justify-between mb-8">
 				<Link
-					href="/dashboard/invoices"
+					href="/invoices"
 					className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-navy transition-colors"
 				>
 					<ArrowLeft size={14} /> Back to Invoices
