@@ -31,11 +31,11 @@ export async function updateSession(request: NextRequest) {
 	} = await supabase.auth.getUser();
 
 	const url = request.nextUrl.clone();
-	const isAuthRoute = url.pathname.startsWith("/auth");
+	const isAuthRoute = url.pathname.startsWith("/");
 	const isDashboardRoute = url.pathname.startsWith("/dashboard");
 
 	if (!user && isDashboardRoute) {
-		url.pathname = "/auth/login";
+		url.pathname = "/login";
 		return NextResponse.redirect(url);
 	}
 
