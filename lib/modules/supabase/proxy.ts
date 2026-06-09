@@ -25,17 +25,16 @@ export async function updateSession(request: NextRequest) {
 		},
 	);
 
-	// Refresh session — IMPORTANT: do not add logic between createServerClient and getUser()
 	const {
 		data: { user },
 	} = await supabase.auth.getUser();
 
 	const url = request.nextUrl.clone();
-	const isAuthRoute = url.pathname.startsWith("/auth");
+	const isAuthRoute = url.pathname.startsWith("/");
 	const isDashboardRoute = url.pathname.startsWith("/dashboard");
 
 	if (!user && isDashboardRoute) {
-		url.pathname = "/auth/login";
+		url.pathname = "/login";
 		return NextResponse.redirect(url);
 	}
 

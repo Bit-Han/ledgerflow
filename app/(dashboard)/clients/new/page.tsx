@@ -32,7 +32,7 @@ export default function NewClientPage() {
 			data: { user },
 		} = await supabase.auth.getUser();
 		if (!user) {
-			router.push("/auth/login");
+			router.push("/login");
 			return;
 		}
 
@@ -52,14 +52,14 @@ export default function NewClientPage() {
 			setError(err.message);
 			setLoading(false);
 		} else {
-			router.push("/dashboard/clients");
+			router.push("/clients");
 		}
 	}
 
 	return (
 		<div className="p-8 max-w-xl">
 			<Link
-				href="/dashboard/clients"
+				href="/clients"
 				className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-navy mb-6 transition-colors"
 			>
 				<ArrowLeft size={14} /> Back to Clients
@@ -139,7 +139,7 @@ export default function NewClientPage() {
 
 					<div className="flex gap-3 pt-2">
 						<Link
-							href="/dashboard/clients"
+							href="/clients"
 							className="btn-secondary flex-1 justify-center"
 						>
 							Cancel

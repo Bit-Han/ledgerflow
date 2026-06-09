@@ -88,7 +88,7 @@ export function Sidebar({ plan }: SidebarProps) {
 
 			<div className="p-4 space-y-1">
 				<Link
-					href="/dashboard/invoices/new"
+					href="/invoices/new"
 					className="flex items-center justify-center gap-2 w-full bg-blue-900 text-white rounded-lg py-3 text-sm font-medium hover:bg-blue-950 transition-colors mb-4"
 				>
 					<Plus className="w-4 h-4" />
@@ -96,7 +96,7 @@ export function Sidebar({ plan }: SidebarProps) {
 				</Link>
 
 				<Link
-					href="/dashboard/settings"
+					href="/settings"
 					className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-500 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors"
 				>
 					<HelpCircle className="w-5 h-5 text-slate-400" />
