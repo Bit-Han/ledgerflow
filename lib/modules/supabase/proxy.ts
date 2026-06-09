@@ -25,7 +25,6 @@ export async function updateSession(request: NextRequest) {
 		},
 	);
 
-	// Refresh session — IMPORTANT: do not add logic between createServerClient and getUser()
 	const {
 		data: { user },
 	} = await supabase.auth.getUser();
